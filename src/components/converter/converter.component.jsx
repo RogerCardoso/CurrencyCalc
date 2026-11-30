@@ -1,87 +1,142 @@
-import React from 'react';
-
+import React, { useState, useEffect } from 'react';
 import './converter.styles.scss';
-import Calculator from '../calculator/calculator.component.jsx'
+import Calculator from '../calculator/calculator.component.jsx';
 
-class Converter extends React.Component {
-    constructor(props) {
-        super(props);
-        this.state={
-            isLoaded: false,
-            amount: 0,
-            currency: "USD",
-            currencyRate: 1,
-            convertTo: "USD"
-        };
-    }
-    componentDidMount() {
+const Converter = () => {
+    const [rates, setRates] = useState({});
+    const [isLoaded, setIsLoaded] = useState(false);
+    const [error, setError] = useState(null);
+
+    const [formData, setFormData] = useState({
+        amount: '',
+        currency: 'USD',
+        convertTo: 'EUR',
+        formReady: false
+    });
+
+       useEffect(() => {
         fetch('https://api.exchangerate-api.com/v4/latest/USD')
-        .then( response => response.json())
-        .then(obj => this.setState({rates: obj.rates, isLoaded: true}));
-        
-    }
-    handleSubmit = event => {
+            .then((response) => {
+                if (!response.ok) {
+                    throw new Error('Failed to fetch exchange rates.');
+                }
+                return response.json();
+            })
+            .then((data) => {
+                setRates(data.rates);
+                setIsLoaded(true);
+            })
+            .catch((err) => {
+                setError(err.message);
+                setIsLoaded(true);
+            });
+    }, []);
+
+
+    const handleChange = (event) => {
+        const { name, value } = event.target;
+        setFormData((prev) => ({
+            ...prev,
+            [name]: value,
+            formReady: false // Reset result display until the form is submitted again
+        }));
+    };
+
+    const handleSwapCurrencies = () => {
+        setFormData((prev) => ({
+            ...prev,
+            currency: prev.convertTo,
+            convertTo: prev.currency,
+            formReady: Boolean(prev.amount)
+        }));
+    };
+
+    const handleSubmit = (event) => {
         event.preventDefault();
-        this.setState({formReady: true});
+        setFormData((prev) => ({
+            ...prev,
+            formReady: true
+        }));
+    };
+
+    if (!isLoaded) {
+        return <div className="status-message">Loading exchange rates...</div>;
     }
 
-    handleChange = event => {
-        const name = event.target.name;
-        const value = event.target.value;
-        this.setState({ [name]: value });
+    if (error) {
+        return <div className="status-message error">Error: {error}</div>;
     }
-    render() {
-        if(this.state.isLoaded) {
-            return(
-                <div className="component-container">
-                    <form onSubmit={this.handleSubmit}>
-                        <div className="input-div">
-                            <input
-                                name="amount"
-                                value={this.state.amount}
-                                type="number"
-                                min="0.01"
-                                step="0.01"
-                                placeholder="1000"
-                                onChange={this.handleChange}
-                                required
-                            />
-                        </div>
-                        <div className="input-div">
-                            <select
-                                name="currency"
-                                type="select"                            
-                                value={this.state.currency}
-                                onChange={this.handleChange}>
-                                {Object.keys(this.state.rates).map((key) => {
-                                    return <option currency={key}>{key}</option>;
-                                })}
-                            </select>                            
-                        </div>
-                        <div className="input-div">
-                            <p>convert to</p>
-                        </div>
-                        <div className="input-div">
-                            <select
-                                name="convertTo"
-                                type="select"                            
-                                value={this.state.convertTo}
-                                onChange={this.handleChange}>
-                                <option value="EUR">EUR</option>
-                                <option value="USD">USD</option>
-                                <option value="GBP">GBP</option>
-                            </select>
-                        </div>
-                        <button className="button" type="submit">Convert</button>
-                    </form>
-                    <Calculator calc={this.state}/>
-                    
+
+    const currencyOptions = Object.keys(rates);
+
+    return (
+        <div className="component-container">
+            <form className="converter-form" onSubmit={handleSubmit}>
+                <div className="input-div">
+                    <label htmlFor="amount">Amount</label>
+                    <input
+                        id="amount"
+                        name="amount"
+                        value={formData.amount}
+                        type="number"
+                        min="0.01"
+                        step="0.01"
+                        placeholder="1000"
+                        onChange={handleChange}
+                        required
+                    />
                 </div>
-            )
-        } else {
-            return(<div><h1>Loading...</h1></div>)
-        }
-    }
-}
+
+                <div className="input-div">
+                    <label htmlFor="currency">From</label>
+                    <select
+                        id="currency"
+                        name="currency"
+                        value={formData.currency}
+                        onChange={handleChange}
+                    >
+                        {currencyOptions.map((code) => (
+                            <option key={code} value={code}>
+                                {code}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+
+                <button
+                    type="button"
+                    className="swap-button"
+                    onClick={handleSwapCurrencies}
+                    title="Swap currencies"
+                    aria-label="Swap currencies"
+                >
+                    ⇄
+                </button>
+
+                <div className="input-div">
+                    <label htmlFor="convertTo">To</label>
+                    <select
+                        id="convertTo"
+                        name="convertTo"
+                        value={formData.convertTo}
+                        onChange={handleChange}
+                    >
+                        {currencyOptions.map((code) => (
+                            <option key={code} value={code}>
+                                {code}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+
+                <button className="button" type="submit">
+                    Convert
+                </button>
+            </form>
+
+            <Calculator calc={{ ...formData, rates, isLoaded }} />
+        </div>
+    );
+};
 
 export default Converter;

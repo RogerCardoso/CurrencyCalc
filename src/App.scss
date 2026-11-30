@@ -1,12 +1,28 @@
 .container {
-  background-color: #e9ecef;
+  width: 100%;
+  max-width: 680px;
+  margin: 0;
+  padding: 36px;
   text-align: left;
-  padding: 30px;
-  
+
+  /* Dark Glassmorphism effect */
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 16px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+
+  .App-title {
+    margin: 0 0 6px;
+    font-size: 28px;
+    color: #f8fafc;
+  }
+
   .App-subtitle {
-    font-weight: 200;
-    font-size: 20px;
+    margin: 0;
+    font-weight: 400;
+    font-size: 16px;
+    color: #94a3b8;
   }
 }
-
-

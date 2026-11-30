@@ -1,51 +1,45 @@
 import React from 'react';
-
 import './calculator.styles.scss';
 
-class Calculator extends React.Component {
-    getResults() {
-        const entries = Object.entries(this.props.calc.rates);
-        let result = 0;
-        let eur = 0;
-        let gbp = 0;
-        for (const [rate, value] of entries) {
-            if(rate === 'EUR') {
-                eur = value;
-            }
-            if(rate === 'GBP') {
-                gbp = value;
-            }
-            if(rate === this.props.calc.currency) {
-                result = (this.props.calc.amount / value);
-            }            
-        }
-        switch(this.props.calc.convertTo) {
-            case 'USD':
-                return result;
-            case 'EUR':
-                return (result * eur);
-            case 'GBP':
-                return (result * gbp);
-            default:
-                return result;
-        }
+const Calculator = ({ calc }) => {
+    const { amount, currency, convertTo, rates, formReady } = calc;
 
+    // Do not render anything until the user submits valid data
+    if (!formReady || !amount || !rates) {
+        return null;
     }
-    render() {
-        if(this.props.calc.formReady) {
-            return (
-                <div className="calculator">
-                    <p>{this.props.calc.amount} {this.props.calc.currency} = {this.getResults()} {this.props.calc.convertTo}</p>
-                </div>
-            )
-        } else {
-            return(
-                <div className="calculator">
-                    <p></p>
-                </div>
-            )
-        }
-    }
-}
 
-export default Calculator
+    const fromRate = rates[currency];
+    const toRate = rates[convertTo];
+
+    if (!fromRate || !toRate) {
+        return null;
+    }
+
+    // Calculate unit exchange rate and total converted value
+    const unitRate = toRate / fromRate;
+    const convertedAmount = Number(amount) * unitRate;
+
+    const formatNumber = (value, decimals = 2) => {
+        return new Intl.NumberFormat('en-US', {
+            minimumFractionDigits: decimals,
+            maximumFractionDigits: decimals,
+        }).format(value);
+    };
+
+    return (
+        <div className="calculator">
+            <p className="result-main">
+                {formatNumber(amount)} {currency} ={' '}
+                <strong>
+                    {formatNumber(convertedAmount)} {convertTo}
+                </strong>
+            </p>
+            <p className="result-rate">
+                1 {currency} = {formatNumber(unitRate, 4)} {convertTo}
+            </p>
+        </div>
+    );
+};
+
+export default Calculator;

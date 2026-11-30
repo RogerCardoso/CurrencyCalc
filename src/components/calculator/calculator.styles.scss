@@ -1,3 +1,24 @@
 .calculator {
-    margin-top: 15px;
+    margin-top: 24px;
+    padding: 16px 20px;
+    background-color: rgba(15, 23, 42, 0.55);
+    border-left: 4px solid #38bdf8;
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+
+    .result-main {
+        margin: 0;
+        font-size: 20px;
+        color: #f8fafc;
+
+        strong {
+            color: #38bdf8;
+        }
+    }
+
+    .result-rate {
+        margin: 6px 0 0;
+        font-size: 13px;
+        color: #94a3b8;
+    }
 }
